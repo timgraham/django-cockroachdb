@@ -1,7 +1,7 @@
 import os
 import signal
 import subprocess
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from django.db.backends.base.client import BaseDatabaseClient
 
@@ -39,6 +39,8 @@ class DatabaseClient(BaseDatabaseClient):
 
         environ = os.environ.copy()
         query = urlencode(url_params)
+        # Escape characters that have a special meaning in URLs.
+        user, password, db = (quote(str(value), safe='') for value in (user, password, db))
         environ['COCKROACH_URL'] = f'postgresql://{user}:{password}@{host}:{port}/{db}?{query}'
         return args, environ
 

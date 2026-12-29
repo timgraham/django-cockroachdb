@@ -6,6 +6,9 @@
 
 - Added support for `Field.db_comment` and `Meta.db_table_comment`.
 
+- Fixed `dbshell` when the database name, user, or password contains characters
+  that have a special meaning in URLs, such as `/`, `#`, or `%`.
+
 ## 6.1.1 - 2026-10-21
 
 - Indexes are now created on all `ForeignKey`\s. Before CockroachDB v20.2, the
