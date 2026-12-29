@@ -87,6 +87,13 @@ class DatabaseWrapper(PostgresDatabaseWrapper):
         pass
 
     def chunked_cursor(self):
+        # Use a server-side cursor only in autocommit mode. In a transaction,
+        # CockroachDB closes open cursors after ROLLBACK TO SAVEPOINT or a
+        # schema change, which would break iteration that's in progress.
+        # CockroachDB < 25.2 doesn't support WITH HOLD cursors in autocommit:
+        # https://github.com/cockroachdb/cockroach/issues/77101
+        if self.get_autocommit() and self.features.is_cockroachdb_25_2:
+            return super().chunked_cursor()
         return self.cursor()
 
     @contextmanager

@@ -6,6 +6,12 @@
 
 - Added support for `Field.db_comment` and `Meta.db_table_comment`.
 
+- `QuerySet.iterator()` now uses server-side cursors on CockroachDB 25.2+ when
+  used outside of a transaction, rather than loading all results into memory. If
+  you use a connection pooler in transaction pooling mode, set
+  [`DISABLE_SERVER_SIDE_CURSORS`](https://docs.djangoproject.com/en/stable/ref/settings/#disable-server-side-cursors)
+  to `True`.
+
 ## 6.1.1 - 2026-10-21
 
 - Indexes are now created on all `ForeignKey`\s. Before CockroachDB v20.2, the

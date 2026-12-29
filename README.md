@@ -79,6 +79,17 @@ If using Kerberos authentication, you can specify a custom service name in
    'scan polls_choice\n ├── columns: id:1 question_id:4 choice_text:2 votes:3\n ├── stats: [rows=1]\n ├── cost: 1.1\n ├── key: (1)\n ├── fd: (1)-->(2-4)\n └── prune: (1-4)'
    ```
 
+- [`QuerySet.iterator()`](https://docs.djangoproject.com/en/stable/ref/models/querysets/#iterator)
+  uses server-side cursors on CockroachDB 25.2+ when used outside of a
+  transaction. Inside a transaction (including when using `ATOMIC_REQUESTS`) or
+  on older versions of CockroachDB, all results are loaded into memory.
+
+  If you use a connection pooler in transaction pooling mode (e.g. PgBouncer),
+  set [`DISABLE_SERVER_SIDE_CURSORS`](https://docs.djangoproject.com/en/stable/ref/settings/#disable-server-side-cursors)
+  to `True` in `DATABASES`. Otherwise, `iterator()` may fail with
+  `cursor "..." does not exist` because the pooler may send each of the
+  cursor's queries to a different database connection.
+
 ## FAQ
 
 ## GIS support
